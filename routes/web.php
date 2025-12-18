@@ -3,9 +3,12 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SuhuController;
 use App\Http\Controllers\CahayaController;
-use App\Http\Controllers\PerangkatController;
 use App\Http\Controllers\TinggiAirController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DeviceController;
+use Illuminate\Support\Facades\Http;
+use App\Http\Controllers\TerminalController;
+use App\Http\Controllers\WaterTankController;
 
 /*
 |--------------------------------------------------------------------------
@@ -13,83 +16,101 @@ use App\Http\Controllers\AuthController;
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('guest')->group(function () {
-
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
-
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+Route::get('/cek-session', function () {
+    dd(session()->all());
 });
+Route::get('/cek-api', function () {
+    $token = session('iot_token');
+
+    $res = Http::withToken($token)
+        ->get(config('services.iot.url') . '/api/user');
+
+    dd([
+        'api_url' => config('services.iot.url'),
+        'status' => $res->status(),
+        'response' => $res->json(),
+    ]);
+});
+
+Route::get('/debug-token', function () {
+    return session('iot_token');
+});
+
+Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+
+
+Route::get('/devices', [DeviceController::class, 'index'])->name('device.index');
 
 /*
 |--------------------------------------------------------------------------
 | PROTECTED ROUTES (Harus Login)
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
 
-    // Dashboard
-    Route::get('/', function () {
-        return view('Dashboard');
-    })->name('dashboard');
 
-    // Logout
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+// Dashboard
+Route::get('/', function () {
+    return view('Dashboard');
+})->name('dashboard');
 
-    /*
+// Logout
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+/*
     |--------------------------------------------------------------------------
     | SUHU
     |--------------------------------------------------------------------------
     */
-    Route::get('/suhu', [SuhuController::class, 'index'])->name('suhu.index');
-    Route::get('/api/suhu/data', [SuhuController::class, 'data'])->name('suhu.data');
+Route::get('/suhu', [SuhuController::class, 'index'])->name('suhu.index');
+Route::get('/api/suhu/data', [SuhuController::class, 'data'])->name('suhu.data');
 
-    /*
-    |--------------------------------------------------------------------------
-    | TINGGI AIR
-    |--------------------------------------------------------------------------
-    */
 
-    Route::get('/tinggi-air', [TinggiAirController::class, 'index'])->name('tinggi-air.index');
 
-    // API Routes untuk data real-time
-    Route::get('/api/tinggi-air/data', [TinggiAirController::class, 'data'])->name('suhu.data'); // Menggunakan nama route yang sama dengan yang ada di view
-    Route::post('/api/tinggi-air/pompa', [TinggiAirController::class, 'updatePompa'])->name('tinggi-air.pompa');
-    Route::post('/api/tinggi-air/auto-mode', [TinggiAirController::class, 'toggleAutoMode'])->name('tinggi-air.auto-mode');
-    Route::get('/api/tinggi-air/logs', [TinggiAirController::class, 'getPumpLogs'])->name('tinggi-air.logs');
 
-    /*
+
+/*
     |--------------------------------------------------------------------------
     | CAHAYA
     |--------------------------------------------------------------------------
     */
-    Route::get('/cahaya', [CahayaController::class, 'index'])->name('cahaya.index');
-    Route::get('/cahaya/data', [CahayaController::class, 'data'])->name('cahaya.data');
-    Route::post('/lampu/update', [CahayaController::class, 'updateLampu'])->name('lampu.update');
+Route::get('/cahaya', [CahayaController::class, 'index'])->name('cahaya.index');
+Route::get('/cahaya/data', [CahayaController::class, 'data'])->name('cahaya.data');
 
-    /*
+Route::post('/cahaya/set-mode', [CahayaController::class, 'setMode'])->name('cahaya.setMode');
+Route::post('/cahaya/manual', [CahayaController::class, 'manual'])->name('cahaya.manual');
+Route::post('/cahaya/update-config', [CahayaController::class, 'updateConfig'])->name('cahaya.updateConfig');
+
+
+/*
     |--------------------------------------------------------------------------
     | PERANGKAT
     |--------------------------------------------------------------------------
-    */
-    Route::get('/perangkat', [PerangkatController::class, 'create'])->name('perangkat.create');
-    Route::post('/perangkat', [PerangkatController::class, 'store'])->name('perangkat.store');
+ 
+*/
+Route::get('/terminal/{code}', [TerminalController::class, 'index'])
+    ->name('terminal.index');
 
-    Route::get('/perangkat/list', [PerangkatController::class, 'list'])->name('perangkat.list');
-    Route::post('/perangkat/toggle', [PerangkatController::class, 'toggle'])->name('perangkat.toggle');
+Route::get('/terminal/{code}/status', [TerminalController::class, 'status'])
+    ->name('terminal.status');
 
-    /*
+Route::post('/terminal/{code}/control', [TerminalController::class, 'control'])
+    ->name('terminal.control');
+/*
     |--------------------------------------------------------------------------
-    | SENSOR TEST
+    | Tinggi Air
     |--------------------------------------------------------------------------
     */
-    Route::get('/sensor', function () {
-        return response()->json([
-            'tinggi_air' => 120,
-            'lampu' => 'ON',
-            'suhu' => 29,
-            'riwayat' => [28, 29, 30, 31, 29, 28],
-        ]);
-    });
-});
+
+
+Route::get('/tinggi-air', [WaterTankController::class, 'index'])
+    ->name('tinggi-air.index');
+
+Route::get('/tinggi-air/data', [WaterTankController::class, 'data'])
+    ->name('tinggi-air.data');
+
+Route::post('/tinggi-air/mode', [WaterTankController::class, 'setMode'])
+    ->name('tinggi-air.mode');
+
+Route::post('/tinggi-air/config', [WaterTankController::class, 'updateConfig'])
+    ->name('tinggi-air.config');

@@ -1,199 +1,375 @@
 @extends('layouts.app')
 
-@section('title', 'Monitoring Intensitas Cahaya')
+@section('title', 'Monitoring Cahaya')
 
 @section('content')
-    <!-- Header -->
-    <div class="flex items-center gap-3 mb-6">
-        <div class="p-2 rounded-xl bg-[var(--base-color-light)]">
-            <span class="material-symbols-outlined text-4xl" style="color: var(--base-color);">
-                wb_sunny
-            </span>
+    <div class="max-w-6xl mx-auto p-6 space-y-6">
+
+        <!-- HEADER -->
+        <div class="flex items-center gap-3">
+            <span class="material-icons-outlined text-green-600 text-4xl">lightbulb</span>
+            <h1 class="border-b border-gray-100 font-bold text-green-600">Monitoring Lampu & Cahaya</h1>
         </div>
-        <div>
-            <h1 class="text-3xl font-bold text-base-color leading-tight">
-                Monitoring Intensitas Cahaya
-            </h1>
-            <p class="text-gray-600 text-sm">
-                Pantau intensitas cahaya ruangan secara <strong>real-time</strong>.
-            </p>
-        </div>
-    </div>
 
-    <div class="w-24 h-1 mb-8 rounded-full" style="background-color: var(--base-color);"></div>
-
-    <!-- Grid Utama -->
-    <div class="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-
-        <!-- Kiri: Status Cahaya -->
-        <div class="bg-white p-6 rounded-2xl shadow-md border text-center flex flex-col justify-center"
-            style="border-color: var(--base-color-light); min-height: 22rem;">
-
-            <!-- ICON OUTLINE -->
-            <span id="ikonCahaya" class="material-symbols-outlined text-7xl mb-4 text-yellow-500">
-                light_mode
-            </span>
-
-            <!-- STATUS -->
-            <h2 id="statusCahaya" class="text-2xl font-bold text-gray-700 mb-2">Memuat...</h2>
-
-            <!-- NILAI INTENSITAS -->
-            <p id="intensitasCahaya" class="text-lg text-gray-600 mb-4">---</p>
-
-            <!-- BAR INDIKATOR -->
-            <div class="w-full bg-gray-200 rounded-full h-4 mt-2 overflow-hidden">
-                <div id="barIntensitas" class="h-4 rounded-full" style="background-color: var(--base-color); width: 0%;">
+        <!-- INFO CARDS - IMPROVED -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div
+                class="border rounded-2xl p-8 bg-gradient-to-br from-white to-gray-50 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex flex-col items-center justify-center min-h-[200px]">
+                    <span id="lampIcon" class="material-icons-outlined text-gray-400 transition-colors duration-300"
+                        style="font-size: 96px;">lightbulb_outline</span>
+                    <div class="text-sm text-gray-500 font-medium uppercase tracking-wide mt-4 mb-2">Status Lampu</div>
+                    <div id="status" class="text-2xl font-bold text-gray-700">-</div>
                 </div>
             </div>
 
+            <!-- Intensitas Cahaya Card -->
+            <div
+                class="border rounded-2xl p-6 bg-gradient-to-br from-yellow-50 to-orange-50 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex flex-col items-center">
+                    <div class="bg-yellow-100 rounded-full p-4 mb-4">
+                        <span id="luxIcon" class="material-icons-outlined text-yellow-600 text-5xl">wb_sunny</span>
+                    </div>
+                    <div class="text-xs text-gray-500 font-medium uppercase tracking-wide mb-2">Intensitas Cahaya</div>
+                    <div id="lux" class="text-2xl font-bold text-gray-700">- lux</div>
+                    <div id="luxCategory"
+                        class="mt-3 px-4 py-1.5 bg-white/50 rounded-full text-xl font-semibold text-gray-600">-</div>
+                </div>
+            </div>
+
+            <!-- Mode Card -->
+            <div
+                class="border rounded-2xl p-6 bg-gradient-to-br from-blue-50 to-indigo-50 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex flex-col items-center">
+                    <div class="bg-blue-100 rounded-full p-4 mb-4">
+                        <span id="modeIcon" class="material-icons-outlined text-blue-600 text-5xl">settings</span>
+                    </div>
+                    <div class="text-xs text-gray-500 font-medium uppercase tracking-wide mb-2">Mode Operasi</div>
+                    <div id="mode" class="text-2xl font-bold text-gray-700">-</div>
+                    <div id="modeDesc" class="mt-3 text-xs text-gray-500 text-center font-medium">-</div>
+                </div>
+            </div>
         </div>
 
-        <!-- Kanan: Info Box -->
-        <div class="grid grid-cols-1 gap-4">
-
-            <!-- Info Ruangan -->
-            <div class="bg-white p-5 rounded-2xl shadow-md border flex items-center gap-4"
-                style="border-color: var(--base-color-light);">
-                <span class="material-symbols-outlined text-4xl text-base-color">home</span>
-                <div>
-                    <p class="text-gray-600 text-sm">Ruangan</p>
-                    <p class="text-xl font-semibold text-base-color">Ruang Kerja</p>
-                </div>
-            </div>
-
-            <!-- Status Sensor -->
-            <div class="bg-white p-5 rounded-2xl shadow-md border flex items-center gap-4"
-                style="border-color: var(--base-color-light);">
-                <span class="material-symbols-outlined text-4xl text-base-color">sensors</span>
-                <div>
-                    <p class="text-gray-600 text-sm">Status Sensor</p>
-                    <p id="statusSensor" class="text-xl font-semibold text-base-color">Aktif</p>
-                </div>
-            </div>
-
-            <!-- Last Update -->
-            <div class="bg-white p-5 rounded-2xl shadow-md border flex items-center gap-4"
-                style="border-color: var(--base-color-light);">
-                <span class="material-symbols-outlined text-4xl text-base-color">schedule</span>
-                <div>
-                    <p class="text-gray-600 text-sm">Terakhir Update</p>
-                    <p id="lastUpdate" class="text-xl font-semibold text-base-color">--:--</p>
-                </div>
-            </div>
-
-        </div>
-
-    </div>
-
-    <!-- Grafik Riwayat -->
-    <div class="bg-white p-6 rounded-2xl shadow-md border max-w-5xl mx-auto mt-8"
-        style="border-color: var(--base-color-light);">
-
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold flex items-center gap-2 text-base-color">
-                <span class="material-symbols-outlined">show_chart</span>
-                Riwayat Intensitas Cahaya
+        <!-- CONTROL -->
+        <div class="border rounded-2xl p-6 space-y-6 bg-white shadow-sm">
+            <h2 class="text-xl font-semibold text-green-600 flex items-center gap-2">
+                <span class="material-icons-outlined">tune</span>
+                Pengaturan Lampu
             </h2>
 
-            <button id="filterBtn" class="px-4 py-2 rounded-lg text-white font-semibold text-sm"
-                style="background-color: var(--base-color);">
-                Filter
-            </button>
+            <!-- MODE -->
+            <div class="flex flex-wrap items-center gap-3">
+                <select id="modeSelect"
+                    class="border rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    <option value="AUTO_LUX">Auto Lux</option>
+                    <option value="AUTO_TIME">Auto Time</option>
+                    <option value="MANUAL">Manual</option>
+                </select>
+
+                <button id="modeBtn" onclick="setMode()"
+                    class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span id="modeBtnText">Set Mode</span>
+                    <span id="modeLoader" class="material-icons-outlined hidden animate-spin">autorenew</span>
+                </button>
+            </div>
+
+            <!-- AUTO LUX -->
+            <div id="luxConfig" class="hidden border rounded-xl p-4 space-y-3 bg-green-50">
+                <div class="font-semibold text-green-600 flex items-center gap-2">
+                    <span class="material-icons-outlined">wb_twilight</span>
+                    Auto Lux (Threshold)
+                </div>
+
+                <input id="lux_threshold" type="number" min="0"
+                    class="border rounded px-4 py-2 w-full focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                    placeholder="Contoh: 50 lux">
+
+                <button id="luxBtn" onclick="updateLux()"
+                    class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span id="luxBtnText">Simpan Threshold</span>
+                    <span id="luxLoader" class="material-icons-outlined hidden animate-spin text-sm">autorenew</span>
+                </button>
+            </div>
+
+            <!-- AUTO TIME -->
+            <div id="timeConfig" class="hidden border rounded-xl p-4 space-y-4 bg-blue-50">
+                <div class="font-semibold text-blue-600 flex items-center gap-2">
+                    <span class="material-icons-outlined">schedule</span>
+                    Auto Time
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs text-gray-600 mb-1 block">Jam Mulai</label>
+                        <input id="start_time" type="time"
+                            class="border rounded px-3 py-2 w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-600 mb-1 block">Jam Selesai</label>
+                        <input id="end_time" type="time"
+                            class="border rounded px-3 py-2 w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs text-gray-600 mb-2 block">Hari Aktif</label>
+                    <div class="grid grid-cols-4 gap-2 text-sm">
+                        @foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $day)
+                            <label class="flex items-center gap-1 cursor-pointer hover:text-blue-600">
+                                <input type="checkbox" class="dayCheck rounded text-blue-600 focus:ring-blue-500"
+                                    value="{{ $day }}">
+                                {{ $day }}
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
+                <button id="timeBtn" onclick="updateTime()"
+                    class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span id="timeBtnText">Simpan Jadwal</span>
+                    <span id="timeLoader" class="material-icons-outlined hidden animate-spin text-sm">autorenew</span>
+                </button>
+            </div>
+
+            <!-- MANUAL -->
+            <div class="border rounded-xl p-4 bg-gray-50">
+                <div class="font-semibold text-gray-600 mb-3 flex items-center gap-2">
+                    <span class="material-icons-outlined">touch_app</span>
+                    Kontrol Manual
+                </div>
+                <button id="manualBtn" onclick="manualToggle()"
+                    class="flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-gray-400 text-white font-semibold hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed min-w-[120px]">
+                    <span id="manualBtnText">Loading...</span>
+                    <span id="manualLoader" class="material-icons-outlined hidden animate-spin text-sm">autorenew</span>
+                </button>
+            </div>
         </div>
-
-        <canvas id="chartCahaya" height="120"></canvas>
     </div>
-@endsection
 
-@section('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Icons+Outlined" rel="stylesheet">
+
     <script>
-        const apiUrl = "{{ route('cahaya.data') }}";
-        let chartCahaya;
+        let currentStatus = null
 
-        async function ambilData() {
-            try {
-                const res = await fetch(apiUrl);
-                const data = await res.json();
+        function showConfig(mode) {
+            luxConfig.classList.toggle('hidden', mode !== 'AUTO_LUX')
+            timeConfig.classList.toggle('hidden', mode !== 'AUTO_TIME')
+        }
 
-                const intensitas = data.intensitas ?? 0;
-                const riwayat = data.riwayat ?? [150, 200, 250, 220, 300, 280, 270];
+        function categorizeLux(lux) {
+            if (lux <= 10) return ['Gelap', 'dark_mode']
+            if (lux <= 50) return ['Remang', 'nights_stay']
+            if (lux <= 200) return ['Terang', 'wb_sunny']
+            return ['Sangat Terang', 'wb_sunny']
+        }
 
-                // DOM
-                const ikon = document.getElementById("ikonCahaya");
-                const status = document.getElementById("statusCahaya");
-                const intensEl = document.getElementById("intensitasCahaya");
-                const bar = document.getElementById("barIntensitas");
-                const update = document.getElementById("lastUpdate");
-
-                intensEl.textContent = `${intensitas} lux`;
-
-                // Status Cahaya + Icon Outline
-                if (intensitas < 200) {
-                    status.textContent = "Gelap";
-                    status.className = "text-2xl font-bold text-blue-600 mb-2";
-                    ikon.textContent = "dark_mode";
-                    ikon.classList.add("text-blue-600");
-                } else {
-                    status.textContent = "Terang";
-                    status.className = "text-2xl font-bold text-yellow-600 mb-2";
-                    ikon.textContent = "light_mode";
-                    ikon.classList.add("text-yellow-500");
-                }
-
-                // BAR PROGRESS (0–100%)
-                const persen = Math.min(100, Math.max(0, intensitas / 4));
-                bar.style.width = persen + "%";
-
-                update.textContent = new Date().toLocaleTimeString("id-ID");
-
-                updateChart(riwayat);
-
-            } catch (err) {
-                console.error("Gagal ambil data cahaya:", err);
+        function getModeDescription(mode) {
+            const descriptions = {
+                'AUTO_LUX': 'Otomatis berdasarkan cahaya',
+                'AUTO_TIME': 'Otomatis berdasarkan jadwal',
+                'MANUAL': 'Kontrol manual pengguna'
             }
+            return descriptions[mode] || '-'
         }
 
-        // CHART
-        function updateChart(riwayat) {
-            const ctx = document.getElementById("chartCahaya").getContext("2d");
-            const baseColor = getComputedStyle(document.documentElement)
-                .getPropertyValue('--base-color').trim();
+        function getModeIcon(mode) {
+            const icons = {
+                'AUTO_LUX': 'wb_twilight',
+                'AUTO_TIME': 'schedule',
+                'MANUAL': 'touch_app'
+            }
+            return icons[mode] || 'settings'
+        }
 
-            if (chartCahaya) chartCahaya.destroy();
+        function loadData() {
+            fetch("{{ route('cahaya.data') }}")
+                .then(r => r.json())
+                .then(res => {
+                    const u = res.unit
+                    const s = res.settings
 
-            chartCahaya = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
-                    datasets: [{
-                        data: riwayat,
-                        borderColor: baseColor,
-                        backgroundColor: baseColor + "22",
-                        fill: true,
-                        tension: 0.4,
-                        borderWidth: 3
-                    }]
-                },
-                options: {
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        x: {
-                            display: false
-                        },
-                        y: {
-                            beginAtZero: true
-                        }
+                    currentStatus = u.lamp_status
+
+                    // Status Lampu
+                    // Status Lampu
+                    status.innerText = u.lamp_status
+
+                    if (u.lamp_status === 'ON') {
+                        lampIcon.className =
+                            'material-icons-outlined text-yellow-500 transition-colors duration-300'
+                        lampIcon.style.fontSize = '96px'
+                        lampIcon.innerText = 'lightbulb'
+                    } else {
+                        lampIcon.className =
+                            'material-icons-outlined text-gray-400 transition-colors duration-300'
+                        lampIcon.style.fontSize = '96px'
+                        lampIcon.innerText = 'lightbulb'
                     }
-                }
-            });
+
+                    // Intensitas Cahaya
+                    lux.innerText = u.current_lux + ' lux'
+                    const [label, icon] = categorizeLux(u.current_lux)
+                    luxCategory.innerText = label
+                    luxIcon.innerText = icon
+
+                    // Mode
+                    mode.innerText = u.mode
+                    modeDesc.innerText = getModeDescription(u.mode)
+                    modeIcon.innerText = getModeIcon(u.mode)
+
+                    modeSelect.value = u.mode
+                    showConfig(u.mode)
+
+                    // isi config dari API
+                    if (s?.lux_threshold) lux_threshold.value = s.lux_threshold
+                    if (s?.start_time) start_time.value = s.start_time
+                    if (s?.end_time) end_time.value = s.end_time
+                    if (s?.active_days) {
+                        document.querySelectorAll('.dayCheck').forEach(cb => {
+                            cb.checked = s.active_days.includes(cb.value)
+                        })
+                    }
+
+                    // Manual Button
+                    manualBtnText.innerText = u.lamp_status === 'ON' ? 'Matikan Lampu' : 'Nyalakan Lampu'
+                    manualBtn.className = u.lamp_status === 'ON' ?
+                        'flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed min-w-[120px]' :
+                        'flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-green-600 hover:bg-green-700 text-white font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed min-w-[120px]'
+                })
         }
 
-        ambilData();
-        setInterval(ambilData, 8000);
+        setInterval(loadData, 5000)
+        loadData()
+
+        modeSelect.addEventListener('change', () => showConfig(modeSelect.value))
+
+        function setMode() {
+            // Tampilkan loader
+            modeLoader.classList.remove('hidden')
+            modeBtnText.innerText = 'Mengubah...'
+            modeBtn.disabled = true
+
+            fetch("{{ route('cahaya.setMode') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        mode: modeSelect.value
+                    })
+                })
+                .then(r => r.json())
+                .then(() => {
+                    // Sembunyikan loader
+                    modeLoader.classList.add('hidden')
+                    modeBtnText.innerText = 'Set Mode'
+                    modeBtn.disabled = false
+
+                    // Tampilkan alert
+                    alert('✓ Mode berhasil diubah ke ' + modeSelect.value)
+                    loadData()
+                })
+                .catch(() => {
+                    // Sembunyikan loader jika error
+                    modeLoader.classList.add('hidden')
+                    modeBtnText.innerText = 'Set Mode'
+                    modeBtn.disabled = false
+                    alert('✗ Gagal mengubah mode')
+                })
+        }
+
+        function updateLux() {
+            // Tampilkan loader
+            luxLoader.classList.remove('hidden')
+            luxBtnText.innerText = 'Menyimpan...'
+            luxBtn.disabled = true
+
+            fetch("{{ route('cahaya.updateConfig') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        lux_threshold: lux_threshold.value
+                    })
+                })
+                .then(r => r.json())
+                .then(() => {
+                    // Sembunyikan loader
+                    luxLoader.classList.add('hidden')
+                    luxBtnText.innerText = 'Simpan Threshold'
+                    luxBtn.disabled = false
+
+                    alert('✓ Threshold cahaya berhasil disimpan: ' + lux_threshold.value + ' lux')
+                })
+                .catch(() => {
+                    // Sembunyikan loader
+                    luxLoader.classList.add('hidden')
+                    luxBtnText.innerText = 'Simpan Threshold'
+                    luxBtn.disabled = false
+
+                    alert('✗ Gagal menyimpan threshold cahaya')
+                })
+        }
+
+        function updateTime() {
+            const days = [...document.querySelectorAll('.dayCheck:checked')]
+                .map(d => d.value)
+
+            fetch("{{ route('cahaya.updateConfig') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        start_time: start_time.value,
+                        end_time: end_time.value,
+                        active_days: days.join(',') // 🔥 FIX
+                    })
+                })
+                .then(r => r.json())
+                .then(() => {
+                    alert('✓ Jadwal berhasil disimpan')
+                    loadData()
+                })
+        }
+
+        function manualToggle() {
+            // Tampilkan loader
+            manualLoader.classList.remove('hidden')
+            const originalText = manualBtnText.innerText
+            manualBtnText.innerText = 'Memproses...'
+            manualBtn.disabled = true
+
+            fetch("{{ route('cahaya.manual') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        command: currentStatus === 'ON' ? 'OFF' : 'ON'
+                    })
+                })
+                .then(() => {
+                    // Sembunyikan loader
+                    manualLoader.classList.add('hidden')
+                    manualBtn.disabled = false
+
+                    loadData()
+                })
+                .catch(() => {
+                    // Sembunyikan loader
+                    manualLoader.classList.add('hidden')
+                    manualBtnText.innerText = originalText
+                    manualBtn.disabled = false
+
+                    alert('✗ Gagal mengubah status lampu')
+                })
+        }
     </script>
 @endsection

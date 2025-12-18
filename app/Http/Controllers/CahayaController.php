@@ -3,51 +3,70 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class CahayaController extends Controller
 {
-    // Simpan status lampu di static variable biar tetap konsisten saat diubah manual
-    private static $statusLampu = 'off';
+    private string $deviceId = 'lamp-B001'; // 🔥 FIX
 
-    // Menampilkan halaman monitoring cahaya
     public function index()
     {
-        return view('Cahaya');
+        return view('cahaya');
     }
 
-    // API: Ambil data intensitas cahaya & status lampu
     public function data()
     {
-        // Simulasi data intensitas cahaya (lux)
-        $intensitas = rand(100, 400);
-
-        // Tentukan logika otomatisasi sederhana:
-        // Jika gelap dan lampu mati, bisa dihidupkan otomatis (bisa disesuaikan)
-        if ($intensitas < 200 && self::$statusLampu === 'off') {
-            self::$statusLampu = 'on';
-        } elseif ($intensitas > 300 && self::$statusLampu === 'on') {
-            self::$statusLampu = 'off';
+        $token = session('iot_token');
+        if (!$token) {
+            return response()->json(['message' => 'Token tidak ada'], 401);
         }
 
-        $riwayat = collect(range(1, 7))->map(fn() => rand(100, 400));
+        $res = Http::withToken($token)
+            ->get(config('services.iot.url') . "/api/lighting/{$this->deviceId}/status");
 
-        return response()->json([
-            'intensitas' => $intensitas,
-            'status_lampu' => self::$statusLampu,
-            'riwayat' => $riwayat,
-            'waktu_update' => now()->format('Y-m-d H:i:s')
-        ]);
+        if ($res->failed()) {
+            return response()->json(['message' => 'Gagal ambil data'], 500);
+        }
+
+        return response()->json($res->json());
     }
 
-    // API: Update status lampu (manual)
-    public function updateLampu(Request $request)
+    public function setMode(Request $request)
     {
-        // Toggle status
-        self::$statusLampu = self::$statusLampu === 'on' ? 'off' : 'on';
-
-        return response()->json([
-            'status' => self::$statusLampu,
-            'message' => 'Status lampu berhasil diperbarui.'
+        $request->validate([
+            'mode' => 'required|in:AUTO_LUX,AUTO_TIME,MANUAL'
         ]);
+
+        $res = Http::withToken(session('iot_token'))
+            ->post(config('services.iot.url') . "/api/lighting/{$this->deviceId}/mode", [
+                'mode' => $request->mode
+            ]);
+
+        return response()->json($res->json(), $res->status());
+    }
+
+    public function manual(Request $request)
+    {
+        $request->validate([
+            'command' => 'required|in:ON,OFF'
+        ]);
+
+        $res = Http::withToken(session('iot_token'))
+            ->post(config('services.iot.url') . "/api/lighting/{$this->deviceId}/manual", [
+                'command' => $request->command
+            ]);
+
+        return response()->json($res->json(), $res->status());
+    }
+
+    public function updateConfig(Request $request)
+    {
+        $res = Http::withToken(session('iot_token'))
+            ->post(
+                config('services.iot.url') . "/api/lighting/{$this->deviceId}/config",
+                $request->all()
+            );
+
+        return response()->json($res->json(), $res->status());
     }
 }

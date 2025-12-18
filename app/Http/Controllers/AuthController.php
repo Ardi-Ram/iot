@@ -3,63 +3,55 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use App\Models\User;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function loginForm()
     {
-        return view('auth.login');
-    }
-
-    public function showRegister()
-    {
-        return view('auth.register');
+        return view('login.login');
     }
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required'
-        ]);
+        $response = Http::acceptJson()
+            ->asJson()
+            ->post(
+                config('services.iot.url') . '/api/login',
+                [
+                    'email' => $request->email,
+                    'password' => $request->password,
+                ]
+            );
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-            return redirect()->intended('/');
+        // DEBUG (sementara)
+        if ($response->failed()) {
+            dd(
+                'REQUEST GAGAL',
+                'Status: ' . $response->status(),
+                $response->body()
+            );
         }
 
-        return back()->with('error', 'Email atau password salah!');
-    }
+        $data = $response->json();
 
-    public function register(Request $request)
-    {
-        $data = $request->validate([
-            'name' => 'required|min:3',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:5'
-        ]);
+        if (!$data) {
+            dd('API tidak mengembalikan JSON', $response->body());
+        }
 
-        // Buat user baru
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-        ]);
+        // contoh struktur umum API
+        if (isset($data['token'])) {
+            $token = $data['token'];
+        } elseif (isset($data['data']['token'])) {
+            $token = $data['data']['token'];
+        } elseif (isset($data['access_token'])) {
+            $token = $data['access_token'];
+        } else {
+            dd('Token tidak ditemukan', $data);
+        }
 
-        // Arahkan ke halaman login setelah register
-        return redirect()->route('login')->with('success', 'Registrasi berhasil! Silakan login.');
-    }
+        session(['iot_token' => $token]);
 
-    public function logout(Request $request)
-    {
-        Auth::logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect()->route('login');
+        return redirect('/devices');
     }
 }
